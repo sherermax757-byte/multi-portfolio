@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multivariable Calculus — Unit 16 Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d0d0d;
+    --paper: #f5f0e8;
+    --cream: #ede8dc;
+    --accent: #c0392b;
+    --gold: #b5860d;
+    --muted: #6b6255;
+    --rule: #c8bfaa;
+    --card-bg: #faf7f2;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.5;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 80px 60px 70px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::after {
+    content: '∂²/∂x∂y';
+    position: absolute;
+    right: 60px;
+    bottom: -20px;
+    font-family: 'Playfair Display', serif;
+    font-size: 140px;
+    opacity: 0.06;
+    color: var(--paper);
+    pointer-events: none;
+    line-height: 1;
+  }
+
+  .header-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 6vw, 72px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    max-width: 700px;
+  }
+
+  header h1 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  header p {
+    margin-top: 20px;
+    font-size: 16px;
+    color: #aaa;
+    max-width: 500px;
+  }
+
+  /* ── NAV ── */
+  nav {
+    background: var(--cream);
+    border-bottom: 1px solid var(--rule);
+    padding: 0 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+  }
+
+  nav a {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 16px 18px;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  nav a:hover {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* ── MAIN ── */
+  main { max-width: 1100px; margin: 0 auto; padding: 60px 40px 100px; }
+
+  /* ── SECTION CARD ── */
+  .unit {
+    margin-bottom: 80px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .unit.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .unit-header {
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    margin-bottom: 32px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .unit-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  .unit-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(22px, 3vw, 32px);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  /* ── GRID ── */
+  .unit-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 700px) {
+    .unit-grid { grid-template-columns: 1fr; }
+    nav { padding: 0 20px; }
+    header { padding: 50px 24px; }
+    main { padding: 40px 20px 80px; }
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 28px;
+    position: relative;
+  }
+
+  .card.wide { grid-column: 1 / -1; }
+
+  .card-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  .card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: var(--ink);
+  }
+
+  .card p, .card li {
+    font-size: 14px;
+    color: #3a3530;
+    line-height: 1.75;
+  }
+
+  .card ul { padding-left: 18px; }
+  .card li { margin-bottom: 4px; }
+
+  /* ── VISUAL CARD ── */
+  .visual-card {
+    background: var(--ink);
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 220px;
+    overflow: hidden;
+  }
+
+  .visual-card svg { width: 100%; height: 100%; }
+
+  /* ── PROBLEM BOX ── */
+  .problem-box {
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--accent);
+    border-radius: 2px;
+    padding: 20px 24px;
+    margin-top: 10px;
+  }
+
+  .problem-box .q {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .problem-box .step {
+    font-size: 13px;
+    color: #3a3530;
+    margin-bottom: 6px;
+    padding-left: 14px;
+    border-left: 2px solid var(--rule);
+  }
+
+  .problem-box .answer {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 500;
+    margin-top: 12px;
+    padding: 8px 12px;
+    background: #fef5f5;
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    background: var(--cream);
+    border: 1px solid var(--rule);
+    color: var(--muted);
+    border-radius: 2px;
+    margin: 3px 3px 3px 0;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 40px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    border-top: 1px solid var(--rule);
+    letter-spacing: 0.1em;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-label">Academic Portfolio · Mathematics</div>
+  <h1>Multivariable<br>Calculus — <em>Unit 16</em></h1>
+  <p>A comprehensive survey of vector calculus: line integrals, surface integrals, and the fundamental theorems of vector analysis.</p>
+</header>
+
+<nav>
+  <a href="#u161">16.1</a>
+  <a href="#u162">16.2</a>
+  <a href="#u163">16.3</a>
+  <a href="#u164">16.4</a>
+  <a href="#u165">16.5</a>
+  <a href="#u166">16.6</a>
+  <a href="#u167">16.7</a>
+  <a href="#u168">16.8</a>
+  <a href="#u169">16.9</a>
+</nav>
+
+<main>
+
+<!-- ══════════════════════════════════════ 16.1 ══ -->
+<section class="unit" id="u161">
+  <div class="unit-header">
+    <span class="unit-num">§ 16.1</span>
+    <h2>Vector Fields</h2>
+  </div>
+  <div class="unit-grid">
+    <div class="card visual-card">
+      <svg viewBox="0 0 300 220" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="220" fill="#0d0d0d"/>
+        <defs><marker id="arr1" markerWidth="4" markerHeight="4" refX="2" refY="2" orient="auto"><polygon points="0,0 4,2 0,4" fill="#b5860d"/></marker></defs>
+        <!-- grid of arrows for a rotational field F = (-y,x) -->
+        <g stroke="#b5860d" stroke-width="1.2" marker-end="url(#arr1)" opacity="0.8">
+          <line x1="50" y1="110" x2="50" y2="75"/><line x1="100" y1="80" x2="128" y2="88"/>
+          <line x1="150" y1="60" x2="150" y2="95"/><line x1="200" y1="80" x2="172" y2="88"/>
+          <line x1="250" y1="110" x2="250" y2="145"/><line x1="200" y1="140" x2="172" y2="132"/>
+          <line x1="150" y1="160" x2="150" y2="125"/><line x1="100" y1="140" x2="128" y2="132"/>
+          <line x1="75" y1="55" x2="95" y2="38"/><line x1="225" y1="55" x2="205" y2="38"/>
+          <line x1="75" y1="165" x2="95" y2="182"/><line x1="225" y1="165" x2="205" y2="182"/>
+          <line x1="150" y1="110" x2="185" y2="110"/>
+        </g>
+        <circle cx="150" cy="110" r="4" fill="#c0392b"/>
+        <text x="150" y="205" text-anchor="middle" fill="#6b6255" font-family="monospace" font-size="10">F(x,y) = (−y, x)</text>
+      </svg>
+    </div>
+    <div class="card">
+      <div class="card-label">Overview</div>
+      <p>A <strong>vector field</strong> assigns a vector to every point in a region of space. In 2D, F(x,y) = P(x,y)<strong>i</strong> + Q(x,y)<strong>j</strong>; in 3D a third component is added. Key concepts include the domain of a field, visualization via field plots, and identifying conservative vs. non-conservative fields. A field is <em>conservative</em> if it equals the gradient of some scalar potential function.</p>
+      <div style="margin-top:12px">
+        <span class="tag">gradient fields</span><span class="tag">conservative</span><span class="tag">potential function</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label">Real-World Application</div>
+      <h3>Wind & Ocean Current Modeling</h3>
+      <p>Meteorologists represent wind patterns as vector fields where each point on a map carries a velocity vector. The National Weather Service uses vector field data to predict storm trajectories. Similarly, oceanographers model surface currents (e.g., the Gulf Stream) as vector fields to forecast shipping routes and search-and-rescue operations.</p>
+    </div>
+    <div class="card">
+      <div class="card-label">Practice Problem</div>
+      <div class="problem-box">
+        <div class="q">Determine whether F(x,y) = (2xy, x²) is conservative.</div>
+        <div class="step">Check: ∂P/∂y = ∂(2xy)/∂y = 2x</div>
+        <div class="step">Check: ∂Q/∂x = ∂(x²)/∂x = 2x</div>
+        <div class="step">Since ∂P/∂y = ∂Q/∂x on all of ℝ², F is conservative.</div>
+        <div class="step">Find potential: f(x,y) = x²y + C</div>
+        <span class="answer">∴ F is conservative; f(x,y) = x²y + C</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════ 16.2 ══ -->
+<section class="unit" id="u162">
+  <div class="unit-header">
+    <span class="unit-num">§ 16.2</span>
+    <h2>Line Integrals</h2>
+  </div>
+  <div class="unit-grid">
+    <div class="card visual-card">
+      <svg viewBox="0 0 300 220" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="220" fill="#0d0d0d"/>
+        <!-- curve C from A to B with height function -->
+        <path d="M 40 180 Q 100 60 160 120 Q 210 160 270 50" fill="none" stroke="#b5860d" stroke-width="2"/>
+        <!-- vertical lines showing the "fence" -->
+        <g stroke="#c0392b" stroke-width="0.8" opacity="0.6">
+          <line x1="55" y1="180" x2="55" y2="148"/><line x1="80" y1="180" x2="80" y2="105"/>
+          <line x1="110" y1="180" x2="110" y2="78"/><line x1="140" y1="180" x2="140" y2="105"/>
+          <line x1="170" y1="180" x2="170" y2="130"/><line x1="200" y1="180" x2="200" y2="148"/>
+          <line x1="230" y1="180" x2="230" y2="122"/><line x1="255" y1="180" x2="255" y2="78"/>
+        </g>
+        <line x1="30" y1="180" x2="280" y2="180" stroke="#444" stroke-width="1"/>
+        <text x="40" y="200" fill="#6b6255" font-family="monospace" font-size="9">A</text>
+        <text x="262" y="200" fill="#6b6255" font-family="monospace" font-size="9">B</text>
+        <text x="150" y="210" text-anchor="middle" fill="#6b6255" font-family="monospace" font-size="10">∫_C f ds  (area of fence)</text>
+      </svg>
+    </div>
+    <div class="card">
+      <div class="card-label">Overview</div>
+      <p>A <strong>line integral</strong> extends the definite integral to curves in space. For a scalar function f, ∫<sub>C</sub> f ds measures the area of a "fence" along C. For a vector field F, ∫<sub>C</sub> F·dr measures the work done moving along C. Parameterization converts a line integral to an ordinary integral: substitute x(t), y(t) and ds = |r′(t)| dt over [a, b].</p>
+      <div style="margin-top:12px">
+        <span class="tag">parameterization</span><span class="tag">work integral</span><span class="tag">arc length</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label">Real-World Application</div>
+      <h3>Work Done by a Force</h3>
+      <p>Engineers computing the work done by a variable force on a curved track use line integrals. For example, calculating the energy a roller coaster car expends overcoming friction along a looping path requires integrating the force vector field along the track's parameterized curve. This also appears in electrical engineering when finding the work done moving a charge through a non-uniform electric field.</p>
+    </div>
+    <div class="card">
+      <div class="card-label">Practice Problem</div>
+      <div class="problem-box">
+        <div class="q">Evaluate ∫_C (x + y) ds where C: r(t) = (t, 2t), t ∈ [0,1].</div>
+        <div class="step">ds = |r′(t)| dt = |(1,2)| dt = √5 dt</div>
+        <div class="step">x + y = t + 2t = 3t</div>
+        <div class="step">∫₀¹ 3t · √5 dt = √5 · [3t²/2]₀¹ = 3√5/2</div>
+        <span class="answer">∫_C (x+y) ds = 3√5/2 ≈ 3.354</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════ 16.3 ══ -->
+<section class="unit" id="u163">
+  <div class="unit-header">
+    <span class="unit-num">§ 16.3</span>
+    <h2>The Fundamental Theorem for Line Integrals</h2>
+  </div>
+  <div class="unit-grid">
+    <div class="card visual-card">
+      <svg viewBox="0 0 300 220" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="220" fill="#0d0d0d"/>
+        <!-- contour lines of a potential function -->
+        <g fill="none" stroke-width="1" opacity="0.5">
+          <ellipse cx="150" cy="110" rx="20" ry="14" stroke="#b5860d"/>
+          <ellipse cx="150" cy="110" rx="45" ry="32" stroke="#b5860d"/>
+          <ellipse cx="150" cy="110" rx="75" ry="53" stroke="#b5860d"/>
+          <ellipse cx="150" cy="110" rx="110" ry="78" stroke="#b5860d"/>
+        </g>
+        <!-- two paths from A to B -->
+        <path d="M 55 160 Q 80 60 150 110 Q 200 150 248 65" fill="none" stroke="#c0392b" stroke-width="2" stroke-dasharray="5,3"/>
+        <path d="M 55 160 Q 130 190 200 170 Q 240 160 248 65" fill="none" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="55" cy="160" r="4" fill="#b5860d"/>
+        <circle cx="248" cy="65" r="4" fill="#b5860d"/>
+        <text x="40" y="178" fill="#b5860d" font-family="monospace" font-size="9">A</text>
+        <text x="252" y="63" fill="#b5860d" font-family="monospace" font-size="9">B</text>
+        <text x="150" y="210" text-anchor="middle" fill="#6b6255" font-family="monospace" font-size="10">∫_C ∇f · dr = f(B) − f(A)</text>
+      </svg>
+    </div>
+    <div class="card">
+      <div class="card-label">Overview</div>
+      <p>If F = ∇f (a conservative field), then <strong>∫<sub>C</sub> F·dr = f(r(b)) − f(r(a))</strong> regardless of the path taken. This mirrors the single-variable FTC. Consequences: the integral is <em>path-independent</em>, and for any closed curve ∮ F·dr = 0. A vector field is conservative on a simply-connected domain iff curl F = 0 (in 2D: ∂P/∂y = ∂Q/∂x).</p>
+      <div style="margin-top:12px">
+        <span class="tag">path independence</span><span class="tag">closed curves</span><span class="tag">potential</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label">Real-World Application</div>
+      <h3>Gravitational Potential Energy</h3>
+      <p>Gravity is a conservative force. The work done lifting an object depends only on the height difference — not the path taken (stairs, ramp, or elevator). Engineers exploit this when designing energy-efficient systems: since W = ΔPE = mg·Δh, they need only compute the endpoint values of the gravitational potential, dramatically simplifying structural and mechanical energy calculations.</p>
+    </div>
+    <div class="card">
+      <div class="card-label">Practice Problem</div>
+      <div class="problem-box">
+        <div class="q">F = ∇f where f(x,y) = x²y³. Find ∫_C F·dr from (1,1) to (2,3).</div>
+        <div class="step">By FTL: ∫_C F·dr = f(2,3) − f(1,1)</div>
+        <div class="step">f(2,3) = (2²)(3³) = 4 · 27 = 108</div>
+        <div class="step">f(1,1) = (1²)(1³) = 1</div>
+        <span class="answer">∫_C F·dr = 108 − 1 = 107</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════ 16.4 ══ -->
+<section class="unit" id="u164">
+  <div class="unit-header">
+    <span class="unit-num">§ 16.4</span>
+    <h2>Green's Theorem</h2>
+  </div>
+  <div class="unit-grid">
+    <div class="card visual-card">
+      <svg viewBox="0 0 300 220" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="220" fill="#0d0d0d"/>
+        <defs><marker id="arr4" markerWidth="5" markerHeight="5" refX="3" refY="2.5" orient="auto"><polygon points="0,0 5,2.5 0,5" fill="#b5860d"/></marker></defs>
+        <!-- region D -->
+        <path d="M 80 160 L 220 160 L 220 60 L 80 60 Z" fill="#b5860d" fill-opacity="0.08" stroke="#b5860d" stroke-width="1.5" marker-end="url(#arr4)"/>
+        <!-- interior curl symbols -->
+        <g stroke="#c0392b" stroke-width="1" fill="none">
+          <path d="M 130 100 Q 138 93 146 100 Q 154 107 162 100" />
+          <path d="M 130 125 Q 138 118 146 125 Q 154 132 162 125" />
+        </g>
+        <text x="150" y="118" text-anchor="middle" fill="#c0392b" font-family="serif" font-size="14">curl F</text>
+        <text x="75" y="55" fill="#b5860d" font-family="monospace" font-size="9">C (CCW)</text>
+        <text x="150" y="210" text-anchor="middle" fill="#6b6255" font-family="monospace" font-size="10">∮_C P dx+Q dy = ∬_D (∂Q/∂x−∂P/∂y) dA</text>
+      </svg>
+    </div>
+    <div class="card">
+      <div class="card-label">Overview</div>
+      <p><strong>Green's Theorem</strong> relates a line integral around a simple closed curve C to a double integral over the enclosed region D: <em>∮<sub>C</sub> P dx + Q dy = ∬<sub>D</sub> (∂Q/∂x − ∂P/∂y) dA</em>. The curve must be traversed <em>counterclockwise</em> (positive orientation). It enables computing areas via line integrals: A = ½ ∮<sub>C</sub> (x dy − y dx), and simplifies complex boundary integrals by converting them to area integrals.</p>
+      <div style="margin-top:12px">
+        <span class="tag">CCW orientation</span><span class="tag">area formula</span><span class="tag">curl</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label">Real-World Application</div>
+      <h3>Planimeters & Land Surveying</h3>
+      <p>A planimeter is a mechanical device that traces a region's boundary and directly outputs its area — a physical implementation of Green's Theorem. Surveyors and cartographers use the theorem's area formula (A = ½∮ x dy − y dx) to compute land areas from GPS boundary coordinates without subdividing regions. This underlies the shoelace algorithm used in GIS software like ArcGIS.</p>
+    </div>
+    <div class="card">
+      <div class="card-label">Practice Problem</div>
+      <div class="problem-box">
+        <div class="q">Use Green's Theorem: ∮_C y² dx + x dy, C = unit circle CCW.</div>
+        <div class="step">P = y², Q = x  →  ∂Q/∂x = 1,  ∂P/∂y = 2y</div>
+        <div class="step">∬_D (1 − 2y) dA over unit disk</div>
+        <div class="step">∬_D 1 dA = π;  ∬_D 2y dA = 0 (odd function, symmetric disk)</div>
+        <span class="answer">∮_C = π − 0 = π</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════ 16.5 ══ -->
+<section class="unit" id="u165">
+  <div class="unit-header">
+    <span class="unit-num">§ 16.5</span>
+    <h2>Curl and Divergence</h2>
+  </div>
+  <div class="unit-grid">
+    <div class="card visual-card">
+      <svg viewBox="0 0 300 220" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="220" fill="#0d0d0d"/>
+        <!-- Divergence: source -->
+        <g stroke="#b5860d" stroke-width="1.2" opacity="0.85">
+          <defs><marker id="arrD" markerWidth="4" markerHeight="4" refX="2" refY="2" orient="auto"><polygon points="0,0 4,2 0,4" fill="#b5860d"/></marker></defs>
+          <line x1="75" y1="80" x2="50" y2="60" marker-end="url(#arrD)"/>
+          <line x1="75" y1="80" x2="100" y2="60" marker-end="url(#arrD)"/>
+          <line x1="75" y1="80" x2="55" y2="100" marker-end="url(#arrD)"/>
+          <line x1="75" y1="80" x2="95" y2="100" marker-end="url(#arrD)"/>
+          <line x1="75" y1="80" x2="75" y2="55" marker-end="url(#arrD)"/>
+          <line x1="75" y1="80" x2="75" y2="105" marker-end="url(#arrD)"/>
+        </g>
+        <text x="75" y="125" text-anchor="middle" fill="#b5860d" font-family="monospace" font-size="9">div F > 0</text>
+        <!-- Curl: rotation -->
+        <g fill="none" stroke="#c0392b" stroke-width="1.5">
+          <path d="M 225 55 A 35 35 0 1 1 190 90" marker-end="url(#arrD)"/>
+        </g>
+        <text x="225" y="130" text-anchor="middle" fill="#c0392b" font-family="monospace" font-size="9">curl F ≠ 0</text>
+        <line x1="150" y1="30" x2="150" y2="190" stroke="#333" stroke-width="1" stroke-dasharray="4,4"/>
+        <text x="150" y="210" text-anchor="middle" fill="#6b6255" font-family="monospace" font-size="10">∇·F (divergence)   ∇×F (curl)</text>
+      </svg>
+    </div>
+    <div class="card">
+      <div class="card-label">Overview</div>
+      <p><strong>Divergence</strong> (∇·F) measures the net outflow of a vector field at a point — positive values indicate a source, negative values a sink. <strong>Curl</strong> (∇×F) measures rotation; for F = (P,Q,R), curl F = (R<sub>y</sub>−Q<sub>z</sub>, P<sub>z</sub>−R<sub>x</sub>, Q<sub>x</sub>−P<sub>y</sub>). Key identities: curl(∇f) = 0 (gradient fields are irrotational), and div(curl F) = 0.</p>
+      <div style="margin-top:12px">
+        <span class="tag">source/sink</span><span class="tag">irrotational</span><span class="tag">∇ operator</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label">Real-World Application</div>
+      <h3>Fluid Mechanics & Maxwell's Equations</h3>
+      <p>Divergence quantifies fluid compressibility — incompressible flow satisfies ∇·v = 0, the foundation of aerodynamics and hydrodynamics. Curl describes vorticity (rotation in fluids, e.g., whirlpools). Maxwell's equations of electromagnetism are written entirely in divergence and curl: ∇·E = ρ/ε₀ and ∇×B = μ₀J + μ₀ε₀∂E/∂t, governing everything from antennas to MRI machines.</p>
+    </div>
+    <div class="card">
+      <div class="card-label">Practice Problem</div>
+      <div class="problem-box">
+        <div class="q">Find div F and curl F for F = (xy, yz, xz).</div>
+        <div class="step">div F = ∂(xy)/∂x + ∂(yz)/∂y + ∂(xz)/∂z = y + z + x</div>
+        <div class="step">curl F = (∂(xz)/∂y − ∂(yz)/∂z, ∂(xy)/∂z − ∂(xz)/∂x, ∂(yz)/∂x − ∂(xy)/∂y)</div>
+        <div class="step">= (0 − y, 0 − z, 0 − x) = (−y, −z, −x)</div>
+        <span class="answer">div F = x+y+z;  curl F = (−y, −z, −x)</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════ 16.6 ══ -->
+<section class="unit" id="u166">
+  <div class="unit-header">
+    <span class="unit-num">§ 16.6</span>
+    <h2>Parametric Surfaces & Their Areas</h2>
+  </div>
+  <div class="unit-grid">
+    <div class="card visual-card">
+      <svg viewBox="0 0 300 220" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="220" fill="#0d0d0d"/>
+        <!-- wireframe sphere-like surface -->
+        <g fill="none" stroke-width="1" opacity="0.7">
+          <!-- latitude lines -->
+          <ellipse cx="150" cy="75" rx="60" ry="15" stroke="#b5860d"/>
+          <ellipse cx="150" cy="100" rx="75" ry="20" stroke="#b5860d"/>
+          <ellipse cx="150" cy="125" rx="72" ry="18" stroke="#b5860d"/>
+          <ellipse cx="150" cy="150" rx="55" ry="13" stroke="#b5860d"/>
+          <!-- longitude lines -->
+          <path d="M 150 55 Q 90 100 150 165" stroke="#c0392b"/>
+          <path d="M 150 55 Q 115 85 120 165" stroke="#c0392b" opacity="0.5"/>
+          <path d="M 150 55 Q 185 85 180 165" stroke="#c0392b" opacity="0.5"/>
+          <path d="M 150 55 Q 210 100 150 165" stroke="#c0392b"/>
+        </g>
+        <!-- normal vector -->
+        <line x1="150" y1="100" x2="150" y2="60" stroke="#fff" stroke-width="1.5" marker-end="url(#arrD)"/>
+        <text x="155" y="58" fill="#fff" font-family="monospace" font-size="9">n̂</text>
+        <text x="150" y="210" text-anchor="middle" fill="#6b6255" font-family="monospace" font-size="10">r(u,v) maps parameter domain → surface</text>
+      </svg>
+    </div>
+    <div class="card">
+      <div class="card-label">Overview</div>
+      <p>A <strong>parametric surface</strong> is defined by r(u,v) = (x(u,v), y(u,v), z(u,v)) over a parameter domain D. The tangent vectors r<sub>u</sub> and r<sub>v</sub> span the tangent plane; their cross product r<sub>u</sub> × r<sub>v</sub> gives the normal. Surface area is <em>A = ∬<sub>D</sub> |r<sub>u</sub> × r<sub>v</sub>| dA</em>. Special cases include graphs z = f(x,y) and surfaces of revolution.</p>
+      <div style="margin-top:12px">
+        <span class="tag">tangent plane</span><span class="tag">normal vector</span><span class="tag">surface area</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label">Real-World Application</div>
+      <h3>Computer Graphics & CAD</h3>
+      <p>Every curved surface in 3D computer graphics — from car body panels in CAD software to character skin in video games — is represented as a parametric surface (often Bézier or NURBS patches). Surface area computations determine material costs in manufacturing. Architects use parametric surfaces to design complex free-form structures like the Guggenheim Bilbao, calculating cladding area and structural load distribution.</p>
+    </div>
+    <div class="card">
+      <div class="card-label">Practice Problem</div>
+      <div class="problem-box">
+        <div class="q">Find the surface area of r(u,v) = (u, v, 2u+3v), 0≤u≤1, 0≤v≤1.</div>
+        <div class="step">r_u = (1,0,2),  r_v = (0,1,3)</div>
+        <div class="step">r_u × r_v = (0·3−2·1, 2·0−1·3, 1·1−0·0) = (−2, −3, 1)</div>
+        <div class="step">|r_u × r_v| = √(4+9+1) = √14</div>
+        <div class="step">A = ∬_D √14 dA = √14 · 1 · 1 = √14</div>
+        <span class="answer">Surface Area = √14 ≈ 3.742</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════ 16.7 ══ -->
+<section class="unit" id="u167">
+  <div class="unit-header">
+    <span class="unit-num">§ 16.7</span>
+    <h2>Surface Integrals</h2>
+  </div>
+  <div class="unit-grid">
+    <div class="card visual-card">
+      <svg viewBox="0 0 300 220" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="220" fill="#0d0d0d"/>
+        <!-- wavy surface with flux arrows -->
+        <path d="M 40 130 Q 90 90 150 120 Q 210 150 260 100" fill="none" stroke="#b5860d" stroke-width="2"/>
+        <path d="M 40 150 Q 90 110 150 140 Q 210 170 260 120" fill="none" stroke="#b5860d" stroke-width="1" opacity="0.4"/>
+        <!-- flux arrows through surface -->
+        <defs><marker id="arr7" markerWidth="4" markerHeight="4" refX="2" refY="2" orient="auto"><polygon points="0,0 4,2 0,4" fill="#c0392b"/></marker></defs>
+        <line x1="90" y1="190" x2="90" y2="105" stroke="#c0392b" stroke-width="1.5" marker-end="url(#arr7)"/>
+        <line x1="150" y1="190" x2="150" y2="118" stroke="#c0392b" stroke-width="1.5" marker-end="url(#arr7)"/>
+        <line x1="210" y1="190" x2="210" y2="138" stroke="#c0392b" stroke-width="1.5" marker-end="url(#arr7)"/>
+        <line x1="260" y1="190" x2="260" y2="108" stroke="#c0392b" stroke-width="1.5" marker-end="url(#arr7)"/>
+        <text x="150" y="210" text-anchor="middle" fill="#6b6255" font-family="monospace" font-size="10">∬_S F · dS  (flux through S)</text>
+      </svg>
+    </div>
+    <div class="card">
+      <div class="card-label">Overview</div>
+      <p>A <strong>surface integral of a scalar</strong> generalizes double integrals to curved surfaces: ∬<sub>S</sub> f dS = ∬<sub>D</sub> f(r(u,v))|r<sub>u</sub>×r<sub>v</sub>| dA. A <strong>surface integral of a vector field</strong> (flux integral) is ∬<sub>S</sub> F·dS = ∬<sub>D</sub> F·(r<sub>u</sub>×r<sub>v</sub>) dA. Orientation (choice of unit normal) matters: flipping the normal negates the flux.</p>
+      <div style="margin-top:12px">
+        <span class="tag">flux</span><span class="tag">orientation</span><span class="tag">unit normal</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label">Real-World Application</div>
+      <h3>Heat Transfer & Mass Flow</h3>
+      <p>Chemical engineers use flux integrals to compute mass flow rates through membrane surfaces in reactors. The heat flux through a curved furnace wall is ∬<sub>S</sub> k∇T · n̂ dS, where T is temperature and k is thermal conductivity. In climate modeling, the net solar energy absorbed by Earth's curved surface is a surface integral of the irradiance field over the hemisphere facing the sun.</p>
+    </div>
+    <div class="card">
+      <div class="card-label">Practice Problem</div>
+      <div class="problem-box">
+        <div class="q">Compute flux of F=(0,0,z) through upper hemisphere x²+y²+z²=1, z≥0 (outward).</div>
+        <div class="step">Parameterize: r(φ,θ) = (sinφcosθ, sinφsinθ, cosφ), φ∈[0,π/2], θ∈[0,2π]</div>
+        <div class="step">Outward normal: r_φ×r_θ = sin²φcosθ i + sin²φsinθ j + sinφcosφ k (mult. by sinφ)</div>
+        <div class="step">F·n = cosφ · sinφcosφ = sin φ cos²φ</div>
+        <div class="step">∫₀²π∫₀^(π/2) sinφ cos²φ dφ dθ = 2π · [−cos³φ/3]₀^(π/2) = 2π·(1/3) = 2π/3</div>
+        <span class="answer">Flux = 2π/3</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════ 16.8 ══ -->
+<section class="unit" id="u168">
+  <div class="unit-header">
+    <span class="unit-num">§ 16.8</span>
+    <h2>Stokes' Theorem</h2>
+  </div>
+  <div class="unit-grid">
+    <div class="card visual-card">
+      <svg viewBox="0 0 300 220" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="220" fill="#0d0d0d"/>
+        <defs><marker id="arr8" markerWidth="5" markerHeight="5" refX="3" refY="2.5" orient="auto"><polygon points="0,0 5,2.5 0,5" fill="#b5860d"/></marker></defs>
+        <!-- surface S (tilted ellipse) -->
+        <ellipse cx="150" cy="105" rx="100" ry="55" fill="#b5860d" fill-opacity="0.1" stroke="#b5860d" stroke-width="1.5"/>
+        <!-- boundary C with orientation -->
+        <ellipse cx="150" cy="105" rx="100" ry="55" fill="none" stroke="#b5860d" stroke-width="2" stroke-dasharray="8,4" marker-end="url(#arr8)"/>
+        <!-- normal arrows on surface -->
+        <line x1="150" y1="105" x2="150" y2="50" stroke="#c0392b" stroke-width="2" marker-end="url(#arr8)"/>
+        <text x="156" y="48" fill="#c0392b" font-family="monospace" font-size="9">n̂</text>
+        <text x="245" y="105" fill="#b5860d" font-family="monospace" font-size="9">∂S</text>
+        <text x="150" y="210" text-anchor="middle" fill="#6b6255" font-family="monospace" font-size="10">∮_∂S F·dr = ∬_S (curl F)·dS</text>
+      </svg>
+    </div>
+    <div class="card">
+      <div class="card-label">Overview</div>
+      <p><strong>Stokes' Theorem</strong> generalizes Green's Theorem to 3D: <em>∮<sub>∂S</sub> F·dr = ∬<sub>S</sub> (curl F)·dS</em>. It relates the line integral around the oriented boundary ∂S of a surface to the flux of curl F through S. The orientation of ∂S is determined by the right-hand rule with respect to the surface normal. A field has zero circulation on all closed curves iff curl F = 0 (irrotational).</p>
+      <div style="margin-top:12px">
+        <span class="tag">right-hand rule</span><span class="tag">circulation</span><span class="tag">3D Green's</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label">Real-World Application</div>
+      <h3>Magnetism & Ampère's Law</h3>
+      <p>Stokes' Theorem underlies Ampère's law: ∮ B·dl = μ₀I<sub>enc</sub>. Engineers use it to compute magnetic fields around complex current-carrying geometries — e.g., toroidal transformers and MRI solenoids — by converting a difficult surface integral of current density into a manageable line integral. It's also fundamental to deriving Faraday's law of induction, the principle behind electric generators.</p>
+    </div>
+    <div class="card">
+      <div class="card-label">Practice Problem</div>
+      <div class="problem-box">
+        <div class="q">Use Stokes': F=(−y,x,0); S = upper hemisphere z=√(1−x²−y²), n̂ upward.</div>
+        <div class="step">curl F = (∂(0)/∂y−∂x/∂z, ∂(−y)/∂z−∂(0)/∂x, ∂x/∂x−∂(−y)/∂y) = (0, 0, 2)</div>
+        <div class="step">∬_S curl F · dS = ∬_S (0,0,2)·n̂ dS</div>
+        <div class="step">By Stokes', equals ∮_C F·dr where C is the unit circle z=0</div>
+        <div class="step">Or directly: ∬_D 2 dA over unit disk = 2π(1)² = 2π</div>
+        <span class="answer">∮_C F·dr = 2π</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════ 16.9 ══ -->
+<section class="unit" id="u169">
+  <div class="unit-header">
+    <span class="unit-num">§ 16.9</span>
+    <h2>The Divergence Theorem</h2>
+  </div>
+  <div class="unit-grid">
+    <div class="card visual-card">
+      <svg viewBox="0 0 300 220" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="220" fill="#0d0d0d"/>
+        <defs><marker id="arr9" markerWidth="4" markerHeight="4" refX="2" refY="2" orient="auto"><polygon points="0,0 4,2 0,4" fill="#c0392b"/></marker></defs>
+        <!-- solid region E -->
+        <ellipse cx="150" cy="110" rx="90" ry="65" fill="#b5860d" fill-opacity="0.1" stroke="#b5860d" stroke-width="1.5"/>
+        <!-- outward flux arrows -->
+        <line x1="150" y1="45" x2="150" y2="20" stroke="#c0392b" stroke-width="1.5" marker-end="url(#arr9)"/>
+        <line x1="150" y1="175" x2="150" y2="200" stroke="#c0392b" stroke-width="1.5" marker-end="url(#arr9)"/>
+        <line x1="60" y1="110" x2="35" y2="110" stroke="#c0392b" stroke-width="1.5" marker-end="url(#arr9)"/>
+        <line x1="240" y1="110" x2="265" y2="110" stroke="#c0392b" stroke-width="1.5" marker-end="url(#arr9)"/>
+        <line x1="82" y1="64" x2="62" y2="47" stroke="#c0392b" stroke-width="1.5" marker-end="url(#arr9)"/>
+        <line x1="218" y1="64" x2="238" y2="47" stroke="#c0392b" stroke-width="1.5" marker-end="url(#arr9)"/>
+        <!-- interior divergence dots -->
+        <g fill="#b5860d" opacity="0.4">
+          <circle cx="130" cy="100" r="2"/><circle cx="160" cy="95" r="2"/>
+          <circle cx="145" cy="125" r="2"/><circle cx="170" cy="118" r="2"/>
+        </g>
+        <text x="150" y="210" text-anchor="middle" fill="#6b6255" font-family="monospace" font-size="10">∯_∂E F·dS = ∭_E div F dV</text>
+      </svg>
+    </div>
+    <div class="card">
+      <div class="card-label">Overview</div>
+      <p>The <strong>Divergence Theorem</strong> (Gauss's Theorem) states: <em>∯<sub>∂E</sub> F·dS = ∭<sub>E</sub> div F dV</em>. The total outward flux through a closed surface equals the integral of the divergence over the enclosed volume. It is the 3D analog of Green's Theorem and completes the trio of fundamental theorems (FTL, Stokes', Divergence). It dramatically simplifies flux computations over closed surfaces.</p>
+      <div style="margin-top:12px">
+        <span class="tag">Gauss's theorem</span><span class="tag">closed surface</span><span class="tag">outward flux</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label">Real-World Application</div>
+      <h3>Gauss's Law in Electrostatics</h3>
+      <p>The Divergence Theorem proves Gauss's Law: the electric flux through any closed surface equals Q<sub>enc</sub>/ε₀. Electrical engineers use it to find fields around symmetric charge distributions (spheres, cylinders, planes) without integrating directly — a foundational tool in capacitor and antenna design. It also governs computational fluid dynamics (CFD), where conservation of mass requires ∭<sub>E</sub> div v dV = net outflow for every control volume.</p>
+    </div>
+    <div class="card">
+      <div class="card-label">Practice Problem</div>
+      <div class="problem-box">
+        <div class="q">Use Divergence Theorem: F=(x,y,z); S = sphere x²+y²+z²=4 (outward).</div>
+        <div class="step">div F = ∂x/∂x + ∂y/∂y + ∂z/∂z = 1+1+1 = 3</div>
+        <div class="step">∭_E 3 dV = 3 · Vol(sphere of radius 2)</div>
+        <div class="step">= 3 · (4/3)π(2)³ = 3 · (32π/3)</div>
+        <span class="answer">∯_S F·dS = 32π ≈ 100.53</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Multivariable Calculus · Unit 16 · Vector Calculus Portfolio
+</footer>
+
+<script>
+  // Intersection Observer for scroll-in animation
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('.unit').forEach(u => observer.observe(u));
+</script>
+</body>
+</html>
